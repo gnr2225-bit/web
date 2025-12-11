@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoLink Hub – Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui;}
+body{background:#fefaf6;color:#1d1d1d;line-height:1.5;}
+.navbar{width:100%;padding:18px 40px;background:linear-gradient(90deg,#ffd3b6,#a0e7e5);color:#333;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 20px 20px;box-shadow:0 5px 20px rgba(0,0,0,0.08);position:sticky;top:0;z-index:10;}
+.nav-left{display:flex;align-items:center;gap:20px;}
+.logo{font-size:1.6rem;font-weight:800;}
+.nav-links{display:flex;gap:25px;font-weight:600;}
+.nav-links div{cursor:pointer;padding:6px 10px;border-radius:10px;transition:0.25s;}
+.nav-links div:hover{background:rgba(255,255,255,0.4);}
+.logout{padding:10px 22px;background:#ff7b7b;color:white;border:none;border-radius:12px;cursor:pointer;font-weight:700;}
+.hero{width:100%;padding:80px 20px;background:linear-gradient(90deg,#fcbf49,#80ed99);color:#333;text-align:center;border-radius:0 0 30px 30px;margin-bottom:40px;}
+.hero h1{font-size:2.8rem;font-weight:800;margin-bottom:12px;}
+.hero p{font-size:1.15rem;margin-bottom:28px;opacity:0.9;}
+.hero button{padding:16px 32px;background:white;color:#fcbf49;border:none;border-radius:14px;font-weight:700;cursor:pointer;transition:0.3s;margin:10px;}
+.hero button:hover{background:#fff4e6;}
+.dash-wrap{max-width:1150px;margin:0 auto 60px;padding:0 20px;}
+.dash-title{font-size:1.5rem;font-weight:800;margin-bottom:20px;}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:22px;}
+.card{background:white;padding:28px;border-radius:22px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,0.07);transition:0.3s;cursor:pointer;}
+.card:hover{transform:scale(1.05);box-shadow:0 16px 30px rgba(0,0,0,0.12);}
+.card-icon{font-size:32px;margin-bottom:12px;}
+.card-num{font-size:2.2rem;font-weight:900;color:#80ed99;}
+.card-label{color:#555;font-size:0.95rem;margin-top:8px;}
+.add-btn,.popup-btn{padding:12px 22px;border:none;border-radius:12px;font-weight:700;cursor:pointer;transition:0.25s;}
+.add-btn{background:#80ed99;color:white;box-shadow:0 5px 12px rgba(128,237,153,0.25);}
+.add-btn:hover{background:#60d28f;}
+.popup-btn{background:#ffd3b6;color:#333;margin-top:10px;width:100%;}
+.popup-btn:hover{background:#ffc49a;}
+.popup-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;justify-content:center;align-items:center;z-index:999;}
+.popup-box{background:white;padding:30px;border-radius:18px;width:350px;box-shadow:0 10px 25px rgba(0,0,0,0.2);text-align:center;}
+.popup-box input,select{width:100%;padding:12px;margin:10px 0;border-radius:10px;border:1px solid #ccc;}
+.toast{position:fixed;bottom:20px;right:20px;background:#80ed99;color:white;padding:12px 20px;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,0.3);display:none;}
+.internal-page{display:none;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+table th, table td{padding:10px;text-align:left;border-bottom:1px solid #ddd;border-radius:6px;}
+th{background:#ffd3b6;}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="nav-left">
+    <div class="logo">🌿 EcoLink Hub</div>
+    <div class="nav-links" id="user-nav">
+      <div data-page="dashboard">Dashboard</div>
+      <div data-page="coins">Coins</div>
+      <div data-page="impact">Impact</div>
+      <div data-page="collection">Collection</div>
+      <div data-page="preferences">Preferences</div>
+    </div>
+    <div class="nav-links" id="collector-nav">
+      <div data-page="collector-collection">Collection</div>
+      <div data-page="collector-impact">Impact</div>
+    </div>
+  </div>
+  <button class="logout" id="logout-btn" onclick="logout()">Log Out</button>
+</div>
+
+<div class="hero" id="hero">
+  <h1>Welcome to EcoLink Hub</h1>
+  <p>Choose your login type to continue:</p>
+  <button onclick="openLogin('user')">User Login</button>
+  <button onclick="openLogin('collector')">Collector Login</button>
+</div>
+
+<div id="login" class="popup-bg">
+  <div class="popup-box">
+    <h2 id="login-title"></h2>
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+    <select id="extra-field" style="display:none;">
+      <option value="">Select Collector Area</option>
+      <option value="North Zone">North Zone</option>
+      <option value="South Zone">South Zone</option>
+    </select>
+    <button class="popup-btn" onclick="loginSubmit()">Login</button>
+    <br><br>
+    <button class="popup-btn" style="background:#ff7b7b" onclick="closeLogin()">Close</button>
+  </div>
+</div>
+
+<!-- USER DASHBOARD -->
+<div id="dashboard" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">Dashboard Overview</div>
+    <div class="card-grid">
+      <div class="card" onclick="showToast('Organic Coins Viewed!')">
+        <div class="card-icon">🍃</div>
+        <div class="card-num">245</div>
+        <div class="card-label">Organic Coins</div>
+      </div>
+      <div class="card" onclick="showToast('E-Waste Coins Viewed!')">
+        <div class="card-icon">⚡</div>
+        <div class="card-num">87</div>
+        <div class="card-label">E-Waste Coins</div>
+      </div>
+      <div class="card" onclick="showToast('Total Pickups Viewed!')">
+        <div class="card-icon">♻️</div>
+        <div class="card-num">23</div>
+        <div class="card-label">Total Pickups</div>
+      </div>
+      <div class="card" onclick="showToast('Pending Pickups Checked!')">
+        <div class="card-icon">⏳</div>
+        <div class="card-num">2</div>
+        <div class="card-label">Pending Pickups</div>
+      </div>
+    </div>
+    <div class="dash-title" style="margin-top:40px;">Recent Pickups</div>
+    <table>
+      <tr><th>Date</th><th>Type</th><th>Status</th></tr>
+      <tr><td>2025-12-01</td><td>Organic</td><td>Completed</td></tr>
+      <tr><td>2025-12-03</td><td>E-Waste</td><td>Pending</td></tr>
+      <tr><td>2025-12-05</td><td>Organic</td><td>Completed</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="coins" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">My Coins</div>
+    <table>
+      <tr><th>Date</th><th>Type</th><th>Coins Earned</th></tr>
+      <tr><td>2025-12-01</td><td>Organic</td><td>50</td></tr>
+      <tr><td>2025-12-03</td><td>E-Waste</td><td>20</td></tr>
+      <tr><td>2025-12-05</td><td>Organic</td><td>30</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="impact" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">Environmental Impact</div>
+    <table>
+      <tr><th>Month</th><th>Organic Collected (kg)</th><th>E-Waste Collected (kg)</th></tr>
+      <tr><td>Nov 2025</td><td>120</td><td>35</td></tr>
+      <tr><td>Dec 2025</td><td>145</td><td>40</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="collection" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">Collection History</div>
+    <table>
+      <tr><th>Date</th><th>Type</th><th>Address</th><th>Status</th></tr>
+      <tr><td>2025-12-01</td><td>Organic</td><td>123 Main St</td><td>Completed</td></tr>
+      <tr><td>2025-12-03</td><td>E-Waste</td><td>456 Oak Rd</td><td>Pending</td></tr>
+      <tr><td>2025-12-05</td><td>Organic</td><td>789 Pine Ln</td><td>Completed</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="preferences" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">Preferences</div>
+    <input type="text" placeholder="Full Name" value="John Doe">
+    <input type="email" placeholder="Email" value="john@example.com">
+    <select>
+      <option>Enable Notifications</option>
+      <option>Disable Notifications</option>
+    </select>
+    <button class="add-btn" onclick="showToast('Preferences Saved!')">Save Preferences</button>
+  </div>
+</div>
+
+<!-- COLLECTOR DASHBOARD -->
+<div id="collector-collection" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">Assigned Pickups</div>
+    <table>
+      <tr><th>Date</th><th>Type</th><th>Location</th><th>Status</th></tr>
+      <tr><td>2025-12-01</td><td>Organic</td><td>North Zone</td><td>Pending</td></tr>
+      <tr><td>2025-12-03</td><td>E-Waste</td><td>North Zone</td><td>Completed</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="collector-impact" class="internal-page">
+  <div class="dash-wrap">
+    <div class="dash-title">Impact Overview</div>
+    <table>
+      <tr><th>Month</th><th>Organic Collected (kg)</th><th>E-Waste Collected (kg)</th></tr>
+      <tr><td>Nov 2025</td><td>120</td><td>35</td></tr>
+      <tr><td>Dec 2025</td><td>145</td><td>40</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentLoginType='';
+
+window.onload = function() {
+  // Show only homepage on load
+  document.getElementById('hero').style.display = 'block';
+  document.getElementById('user-nav').style.display = 'none';
+  document.getElementById('collector-nav').style.display = 'none';
+  document.getElementById('logout-btn').style.display = 'none';
+  document.querySelectorAll('.internal-page').forEach(p => p.style.display = 'none');
+}
+
+function openLogin(type){
+  currentLoginType=type;
+  document.getElementById('login-title').innerText=type==='user'?'User Login':'Collector Login';
+  document.getElementById('extra-field').style.display=type==='collector'?'block':'none';
+  document.getElementById('login').style.display='flex';
+}
+
+function closeLogin(){document.getElementById('login').style.display='none';}
+
+function loginSubmit(){
+  const username=document.getElementById('username').value;
+  const password=document.getElementById('password').value;
+  if(!username||!password){showToast('Please fill all fields!');return;}
+  closeLogin();
+  document.getElementById('hero').style.display='none';
+  document.getElementById('logout-btn').style.display='block';
+  if(currentLoginType==='user'){
+    document.getElementById('user-nav').style.display='flex';
+    document.getElementById('dashboard').style.display='block';
+  }else{
+    document.getElementById('collector-nav').style.display='flex';
+    document.getElementById('collector-collection').style.display='block';
+  }
+  showToast('Login Successful!');
+}
+
+document.querySelectorAll('#user-nav div,#collector-nav div').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const page=btn.dataset.page;
+    document.querySelectorAll('.internal-page').forEach(p=>p.style.display='none');
+    document.getElementById(page).style.display='block';
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.innerText=msg;
+  t.style.display='block';
+  setTimeout(()=>{t.style.display='none';},2000);
+}
+
+function logout(){
+  showToast("Logging Out…");
+  setTimeout(()=>{
+    location.reload();
+  },800);
+}
+</script>
+</body>
+</html>
